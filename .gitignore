@@ -52,3 +52,7 @@ Thumbs.db
 
 # OMC session state
 .omc/
+
+# Private scripts (not for the public sample folder — keep these local)
+/yc_script.txt
+/yc_script.json

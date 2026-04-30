@@ -20,8 +20,7 @@
       : (el === $("linePrev") ? "line-prev" : "line-next");
     el.className = `line ${baseClass} ${align}`;
     el.style.color = speaker.color || "#ffffff";
-    const prefix = speaker.name ? `${speaker.name}: ` : "";
-    el.textContent = `${prefix}${line.text}`;
+    el.textContent = line.text;
   }
 
   function renderLines() {
@@ -118,6 +117,10 @@
 
   $("btnPrev").addEventListener("click", () => {
     whenReady(async () => { await window.pywebview.api.prev_line(); });
+  });
+
+  $("btnReset").addEventListener("click", () => {
+    whenReady(async () => { await window.pywebview.api.reset(); });
   });
 
   $("thresholdInput").addEventListener("input", (e) => {

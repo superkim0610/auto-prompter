@@ -166,6 +166,12 @@ class JsApi:
         self.matcher.goto(int(idx))
         return {"ok": True, "idx": self.matcher.idx}
 
+    def reset(self) -> dict[str, Any]:
+        if self.matcher is None:
+            return {"ok": False, "error": "no script"}
+        self.matcher.reset()
+        return {"ok": True, "idx": 0}
+
     def set_threshold(self, value: int) -> dict[str, Any]:
         v = int(value)
         self.settings.threshold = max(0, min(100, v))
