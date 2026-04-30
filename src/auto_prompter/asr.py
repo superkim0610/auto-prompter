@@ -55,6 +55,10 @@ class WhisperEngine:
                 condition_on_previous_text=True,
                 fp16=True,
                 verbose=None,
+                # Speed: scalar temperature disables fallback retries; greedy
+                # decode (beam_size=1) skips beam search.
+                temperature=self.settings.temperature,
+                beam_size=self.settings.beam_size,
             )
         except Exception:
             log.exception("mlx-whisper transcribe failed")

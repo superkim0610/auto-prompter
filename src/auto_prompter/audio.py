@@ -56,6 +56,8 @@ class AudioCapture:
         triggered = False
         voiced_frames: list[np.ndarray] = []
         leftover = np.empty(0, dtype=np.float32)
+        interim_every = max(1, self.settings.interim_chunk_ms // self.settings.frame_ms)
+        frames_since_interim = 0
 
         while not self._stop.is_set():
             try:
@@ -84,6 +86,7 @@ class AudioCapture:
                         triggered = True
                         voiced_frames.extend(f for f, _ in ring)
                         ring.clear()
+                        frames_since_interim = 0
                         try:
                             self.on_vad_state(True)
                         except Exception:
@@ -91,12 +94,17 @@ class AudioCapture:
                 else:
                     voiced_frames.append(frame)
                     ring.append((frame, is_speech))
+                    frames_since_interim += 1
                     unvoiced_count = sum(1 for _, sp in ring if not sp)
-                    if unvoiced_count > 0.9 * ring.maxlen:
+                    utterance_ended = unvoiced_count > 0.9 * ring.maxlen
+                    interim_due = frames_since_interim >= interim_every
+
+                    if utterance_ended:
                         chunk = np.concatenate(voiced_frames).astype(np.float32)
                         triggered = False
                         voiced_frames = []
                         ring.clear()
+                        frames_since_interim = 0
                         try:
                             self.on_vad_state(False)
                         except Exception:
@@ -105,6 +113,16 @@ class AudioCapture:
                             self.on_chunk(chunk)
                         except Exception:
                             log.exception("on_chunk handler raised")
+                    elif interim_due:
+                        # mid-utterance snapshot — emit cumulative voiced
+                        # audio so the matcher can advance before the speaker
+                        # has paused.
+                        interim = np.concatenate(voiced_frames).astype(np.float32)
+                        frames_since_interim = 0
+                        try:
+                            self.on_chunk(interim)
+                        except Exception:
+                            log.exception("on_chunk handler raised (interim)")
 
             if i < block.size:
                 leftover = block[i:]
