@@ -6,7 +6,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 _HEX_COLOR = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
-_VALID_ALIGN = {"left", "right"}
+_VALID_ALIGN = {"left", "right", "center"}
+_MAX_SPEAKERS = 3
 
 
 class ScriptValidationError(ValueError):
@@ -54,8 +55,10 @@ def parse_script(json_text: str) -> Script:
     raw_speakers = data.get("speakers")
     if not isinstance(raw_speakers, dict) or not raw_speakers:
         raise ScriptValidationError("`speakers` must be a non-empty object.")
-    if len(raw_speakers) > 2:
-        raise ScriptValidationError("`speakers` must have 1 or 2 entries.")
+    if len(raw_speakers) > _MAX_SPEAKERS:
+        raise ScriptValidationError(
+            f"`speakers` must have at most {_MAX_SPEAKERS} entries."
+        )
 
     speakers: dict[str, Speaker] = {}
     for key, sp in raw_speakers.items():
@@ -72,7 +75,7 @@ def parse_script(json_text: str) -> Script:
             )
         if align not in _VALID_ALIGN:
             raise ScriptValidationError(
-                f"Speaker `{key}`: `align` must be 'left' or 'right'."
+                f"Speaker `{key}`: `align` must be one of 'left', 'right', 'center'."
             )
         speakers[key] = Speaker(key=key, name=name.strip(), color=color, align=align)
 

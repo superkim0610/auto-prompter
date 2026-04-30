@@ -13,7 +13,8 @@
       return;
     }
     const speaker = state.script.speakers[line.speaker] || {};
-    const align = speaker.align === "right" ? "align-right" : "align-left";
+    const alignMap = { left: "align-left", right: "align-right", center: "align-center" };
+    const align = alignMap[speaker.align] || "align-left";
     const baseClass = isCur
       ? "line-cur"
       : (el === $("linePrev") ? "line-prev" : "line-next");
@@ -53,6 +54,26 @@
     el.textContent = "error";
     el.className = "status error";
     console.error("[auto-prompter]", msg);
+  };
+
+  window.setVadState = (active) => {
+    const dot = $("vadDot");
+    if (!dot) return;
+    dot.classList.toggle("active", !!active);
+  };
+
+  let _liveTextTimer = null;
+  window.setLiveText = (text) => {
+    const el = $("liveText");
+    if (!el) return;
+    el.textContent = text || "";
+    el.classList.toggle("has-text", !!text);
+    if (_liveTextTimer) clearTimeout(_liveTextTimer);
+    if (text) {
+      _liveTextTimer = setTimeout(() => {
+        el.classList.remove("has-text");
+      }, 4500);
+    }
   };
 
   // ---------- Wait for pywebview bridge ----------
@@ -115,6 +136,11 @@
     } else if (e.code === "ArrowLeft") {
       e.preventDefault();
       whenReady(async () => { await window.pywebview.api.prev_line(); });
+    } else if (e.code === "KeyD") {
+      e.preventDefault();
+      const el = $("liveText");
+      const visible = el.dataset.visible !== "false";
+      el.dataset.visible = visible ? "false" : "true";
     }
   });
 })();

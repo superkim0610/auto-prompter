@@ -55,6 +55,14 @@ class JsApi:
     def _push_error(self, msg: str) -> None:
         self._push_js(f"window.setError && window.setError({json.dumps(msg)});")
 
+    def _push_vad_state(self, active: bool) -> None:
+        self._push_js(
+            f"window.setVadState && window.setVadState({'true' if active else 'false'});"
+        )
+
+    def _push_live_text(self, text: str) -> None:
+        self._push_js(f"window.setLiveText && window.setLiveText({json.dumps(text)});")
+
     # ---------- Pipeline wiring ----------
 
     def _build_prompt(self) -> str:
@@ -63,6 +71,7 @@ class JsApi:
         return " ".join(self.matcher.context_lines(look_ahead=2))
 
     def _on_asr_text(self, text: str) -> None:
+        self._push_live_text(text)
         if self.matcher is None:
             return
         self.matcher.update(text)
@@ -103,7 +112,11 @@ class JsApi:
                 self.asr.start()
                 self.asr.warmup()
 
-                self.audio = AudioCapture(self.settings, on_chunk=self._on_audio_chunk)
+                self.audio = AudioCapture(
+                    self.settings,
+                    on_chunk=self._on_audio_chunk,
+                    on_vad_state=self._push_vad_state,
+                )
                 self.audio.start()
                 self._running = True
             except Exception as e:

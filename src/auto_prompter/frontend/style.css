@@ -63,24 +63,23 @@ body.view-prompter #prompter { display: flex; flex-direction: column; height: 10
 }
 
 .line-prev,
-.line-next {
-  font-size: 1.6rem;
-  opacity: 0.35;
-  font-weight: 400;
-}
-
+.line-next,
 .line-cur {
   font-size: 3.4rem;
-  font-weight: 600;
   opacity: 1;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
 
+.line-prev,
+.line-next { font-weight: 400; }
+.line-cur  { font-weight: 600; }
+
 .line.empty { opacity: 0; }
 
-.line.align-left  { text-align: left; }
-.line.align-right { text-align: right; }
+.line.align-left   { text-align: left; }
+.line.align-right  { text-align: right; }
+.line.align-center { text-align: center; }
 
 /* speaker color is set via inline `style="color: …"` from JS */
 
@@ -132,3 +131,46 @@ body.view-prompter #prompter { display: flex; flex-direction: column; height: 10
 .status.error     { background: #3a0f0f; color: #ff8a8a; }
 
 .progress { color: #666; font-variant-numeric: tabular-nums; min-width: 70px; text-align: right; }
+
+/* ---------- VAD activity dot ---------- */
+.vad-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2a2a2a;
+  box-shadow: 0 0 0 0 rgba(108, 240, 138, 0);
+  transition: background 200ms ease, box-shadow 200ms ease;
+}
+.vad-dot.active {
+  background: #6cf08a;
+  animation: vad-pulse 1.1s ease-in-out infinite;
+}
+@keyframes vad-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(108, 240, 138, 0.55); }
+  50%      { box-shadow: 0 0 0 9px rgba(108, 240, 138, 0); }
+}
+
+/* ---------- Live ASR text ---------- */
+.live-text {
+  position: relative;
+  margin: 0 6vw 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #aaa;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  font-style: italic;
+  min-height: 1.4em;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+  user-select: none;
+}
+.live-text.has-text { opacity: 0.85; }
+.live-text[data-visible="false"] { display: none; }
+.live-text::before {
+  content: "♪ ";
+  color: #4a9eff;
+  margin-right: 4px;
+}

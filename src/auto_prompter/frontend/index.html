@@ -28,6 +28,8 @@
         <div id="lineNext" class="line line-next"></div>
       </div>
 
+      <div id="liveText" class="live-text" data-visible="true"></div>
+
       <div class="controls">
         <button id="btnStart" class="btn">▶ Start</button>
         <button id="btnStop" class="btn" disabled>■ Stop</button>
@@ -37,6 +39,7 @@
           <span>Threshold <strong id="thresholdValue">75</strong>%</span>
           <input type="range" id="thresholdInput" min="50" max="100" value="75" />
         </label>
+        <div id="vadDot" class="vad-dot" title="VAD activity"></div>
         <div id="status" class="status">ready</div>
         <div id="progress" class="progress">— / —</div>
       </div>

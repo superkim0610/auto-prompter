@@ -15,6 +15,7 @@ from .settings import Settings
 log = logging.getLogger(__name__)
 
 OnChunk = Callable[[np.ndarray], None]
+OnVadState = Callable[[bool], None]
 
 
 class AudioCapture:
@@ -26,9 +27,15 @@ class AudioCapture:
     voiced and ends when ≥90% are unvoiced.
     """
 
-    def __init__(self, settings: Settings, on_chunk: OnChunk) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        on_chunk: OnChunk,
+        on_vad_state: OnVadState | None = None,
+    ) -> None:
         self.settings = settings
         self.on_chunk = on_chunk
+        self.on_vad_state = on_vad_state or (lambda _active: None)
         self.vad = webrtcvad.Vad(settings.vad_aggressiveness)
         self.frame_samples = int(settings.sample_rate * settings.frame_ms / 1000)
         self.ring_size = max(1, settings.silence_ms_to_chunk // settings.frame_ms)
@@ -77,6 +84,10 @@ class AudioCapture:
                         triggered = True
                         voiced_frames.extend(f for f, _ in ring)
                         ring.clear()
+                        try:
+                            self.on_vad_state(True)
+                        except Exception:
+                            log.exception("on_vad_state handler raised")
                 else:
                     voiced_frames.append(frame)
                     ring.append((frame, is_speech))
@@ -86,6 +97,10 @@ class AudioCapture:
                         triggered = False
                         voiced_frames = []
                         ring.clear()
+                        try:
+                            self.on_vad_state(False)
+                        except Exception:
+                            log.exception("on_vad_state handler raised")
                         try:
                             self.on_chunk(chunk)
                         except Exception:
