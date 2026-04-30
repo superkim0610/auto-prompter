@@ -1,0 +1,30 @@
+[project]
+name = "auto-prompter"
+version = "0.1.0"
+description = "Real-time auto-prompter for interview shoots — pywebview + mlx-whisper script-progress tracker"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "pywebview>=5.0",
+    "mlx-whisper>=0.4.0",
+    "sounddevice>=0.4.6",
+    "webrtcvad-wheels>=2.0.14",
+    "rapidfuzz>=3.6.0",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+auto-prompter = "auto_prompter.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/auto_prompter"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

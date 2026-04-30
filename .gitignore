@@ -49,3 +49,6 @@ recordings/
 
 # OS
 Thumbs.db
+
+# OMC session state
+.omc/

@@ -1,0 +1,20 @@
+{
+  "speakers": {
+    "A": { "name": "Interviewer", "color": "#4a9eff", "align": "left" },
+    "B": { "name": "Guest",       "color": "#ff8a65", "align": "right" }
+  },
+  "lines": [
+    { "speaker": "A", "text": "Hello, thanks so much for joining us today." },
+    { "speaker": "B", "text": "Thank you for having me, I'm really glad to be here." },
+    { "speaker": "A", "text": "Could you start by telling our viewers a bit about yourself?" },
+    { "speaker": "B", "text": "Sure, I've been working in design for about ten years now, mostly on consumer products." },
+    { "speaker": "A", "text": "What first drew you to design as a career?" },
+    { "speaker": "B", "text": "Honestly, it was the combination of solving real problems and the craft of making things feel good to use." },
+    { "speaker": "A", "text": "What does a typical day look like for you these days?" },
+    { "speaker": "B", "text": "It's a mix of deep design work in the morning and team conversations in the afternoon." },
+    { "speaker": "A", "text": "What advice would you give to someone just starting out?" },
+    { "speaker": "B", "text": "Stay curious, ship work you can stand behind, and don't be afraid to ask questions." },
+    { "speaker": "A", "text": "That's wonderful advice. Thank you so much for your time today." },
+    { "speaker": "B", "text": "Thank you, it was a real pleasure." }
+  ]
+}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>auto-prompter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="view-upload">
+  <main>
+    <!-- Upload view -->
+    <section id="upload">
+      <div class="upload-box">
+        <h1>auto-prompter</h1>
+        <p class="hint">Drop a script JSON or pick a file to begin.</p>
+        <label class="file-btn">
+          <input type="file" id="fileInput" accept=".json,application/json" />
+          <span>Choose script.json</span>
+        </label>
+        <p id="uploadError" class="error"></p>
+      </div>
+    </section>
+
+    <!-- Prompter view -->
+    <section id="prompter">
+      <div class="lines">
+        <div id="linePrev" class="line line-prev"></div>
+        <div id="lineCur" class="line line-cur"></div>
+        <div id="lineNext" class="line line-next"></div>
+      </div>
+
+      <div class="controls">
+        <button id="btnStart" class="btn">▶ Start</button>
+        <button id="btnStop" class="btn" disabled>■ Stop</button>
+        <button id="btnPrev" class="btn ghost">◀ Prev</button>
+        <button id="btnNext" class="btn ghost">Next ▶</button>
+        <label class="slider">
+          <span>Threshold <strong id="thresholdValue">75</strong>%</span>
+          <input type="range" id="thresholdInput" min="50" max="100" value="75" />
+        </label>
+        <div id="status" class="status">ready</div>
+        <div id="progress" class="progress">— / —</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
